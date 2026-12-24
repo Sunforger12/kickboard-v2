@@ -19,6 +19,20 @@ select{font:inherit;border:1px solid #d6deeb;background:white;border-radius:9px;
 #hint{color:#cff2ff;margin-top:10px;font-size:14px}#linked p{margin:8px 0}#switch{margin:0}
 #notice{overflow-wrap:anywhere}#summary{line-height:1.6}#controls{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.grid label:first-child{grid-column:span 2}.panel,dialog{padding:14px}section{padding:20px}#report td{font-size:13px}#tabs button{padding:9px 6px}#search{width:100%}td:nth-child(2){width:34%}}
+
+.views{display:flex;gap:4px;padding:4px;background:#e2e8f3;border-radius:12px}
+.views button{border:none;background:transparent;color:#455470}
+.views button[aria-pressed=true]{background:white;color:#183fa6;box-shadow:0 1px 4px #112b5120}
+#managers details+details{border-top:1px solid #e6ebf2}
+#managers summary{display:flex;align-items:center;gap:16px;cursor:pointer;padding:18px 22px}
+#managers summary::-webkit-details-marker{display:none}
+#managers summary:hover,#managers details[open]{background:#f8faff}
+#managers summary:after{content:'+';font-size:20px;color:#214ec1}
+#managers details[open] summary:after{content:'−'}
+.who{width:28%;overflow-wrap:anywhere}.who small{display:block;margin-top:5px}
+.chips{display:flex;flex:1;gap:7px;flex-wrap:wrap}
+.breakdown,.empty{padding:20px 22px;color:#455470}.breakdown{padding-top:0;display:flex;flex-wrap:wrap;gap:10px 24px}.line b{color:#183fa6;margin-right:6px}
+@media(max-width:650px){#managers summary{padding:15px;gap:10px}.who{width:38%}.views button{padding:10px}.chips .pick{padding:5px 7px}}
 </style>
 <header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2455dd"/><path d="M8 7v14h20V7M18 21v9" stroke="white" stroke-width="3.2" fill="none"/><ellipse cx="18" cy="11" rx="3.5" ry="6" transform="rotate(40 18 11)" fill="#c3f66a"/></svg>Kickboard</div><small>Sleeper draft tracker · V2</small></nav></header>
 <main><section>
@@ -39,8 +53,11 @@ select{font:inherit;border:1px solid #d6deeb;background:white;border-radius:9px;
 <div id="help" class="muted"></div><div id="warn" role="status"></div></div>
 <div class="row"><div><h2>Rookie board</h2><small id="summary"></small></div><div id="controls"><button id="auto" hidden>Commissioner assignments</button><button id="copy" class="blue">Copy board link</button></div></div>
 <div id="notice" role="status"></div>
-<div class="row controls"><div id="tabs"></div><input id="search" type="search" placeholder="Search kicker, pick or manager" aria-label="Search board"></div>
-<article><table><thead><tr><th>Pick</th><th>Kicker</th><th id="stat">Pts</th><th>Manager</th><th id="bid">Bid</th></tr></thead><tbody id="rows"></tbody></table></article>
+<div class="row controls"><div class="views"><button id="byPick">By pick</button><button id="byManager">By manager</button></div>
+<select id="sort" aria-label="Sort managers" hidden><option value="name">Name A–Z</option><option value="count">Most picks</option><option value="first">Earliest pick</option></select><input id="search" type="search" placeholder="Search kicker, pick or manager" aria-label="Search board"></div>
+<div id="tabs" style="margin-bottom:14px"></div>
+<article id="managers" hidden></article>
+<article id="pickTable"><table><thead><tr><th>Pick</th><th>Kicker</th><th id="stat">Pts</th><th>Manager</th><th id="bid">Bid</th></tr></thead><tbody id="rows"></tbody></table></article>
 <div class="row" id="pager" hidden><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div>
 <footer class="muted">Shared links preserve your settings and kicker assignments. Send a new link after editing. Each viewer gets fresh draft results from Sleeper.</footer>
 <dialog id="picker"><div class="row"><h2 id="slot"></h2><button onclick="$('picker').close()">Close</button></div><p class="muted">Choosing a kicker already on the board swaps the two assignments.</p><input id="find" type="search" placeholder="Find a kicker by name, team or Sleeper ID" aria-label="Find a kicker"><div id="options"></div></dialog>
@@ -146,9 +163,57 @@ function player(id){return byId.get(id)||{name:'Sleeper #'+id,team:'—'}}
 function item(i,map){
 const id=map.get(i),x=id?player(id):null,w=winners.get(id)
 return {pick:label(i,n),id,name:x?.name||'',team:x?.team||'',pts:x?.pts,owner:w?.owner||'',no:w?.no,price:w?.price}}
+let managers=params.get('view')==='managers',expanded=new Set()
+function managerRows(map){
+ const names=new Map(users.map(u=>[u.user_id,u.display_name])),groups=new Map(),slots=draft?.slot_to_roster_id||{}
+ const owners=new Map(rosters.filter(r=>r.owner_id).map(r=>[r.owner_id,r.roster_id]))
+ function add(id,name){
+  const key=String(id)
+  if(!groups.has(key))groups.set(key,{key,name:name||'Team '+key,items:[],spent:0,missing:false})
+  return groups.get(key)
+ }
+ for(const r of rosters)add(r.roster_id,names.get(r.owner_id))
+ for(const [uid,slot] of Object.entries(draft?.draft_order||{}))add(slots[slot]||owners.get(uid)||slot,names.get(uid))
+ for(const id of Object.values(slots))if(id)add(id)
+ const picked=new Map()
+ for(const p of picks){
+  const id=p.roster_id||slots[p.draft_slot]||owners.get(p.picked_by)||p.draft_slot||p.picked_by||'?'
+  const group=add(id,names.get(p.picked_by))
+  picked.set(String(p.player_id),group)
+ }
+ for(const [i,id] of map){
+  const group=picked.get(id)
+  if(!group)continue
+  const x=item(i,map)
+  group.items.push({...x,i})
+  if(x.price==null||x.price===''||!Number.isFinite(+x.price))group.missing=true
+  else group.spent+=+x.price
+ }
+ const sort=$('sort').value
+ for(const group of groups.values())group.items.sort((a,b)=>a.i-b.i)
+ return [...groups.values()].sort((a,b)=>(sort==='count'?b.items.length-a.items.length:sort==='first'?(a.items[0]?.i??Infinity)-(b.items[0]?.i??Infinity):0)||a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'})||a.key.localeCompare(b.key))
+}
+function showManagers(map,q){
+ const groups=managerRows(map)
+ const matches=groups.filter(g=>[g.name,'Team '+g.key,...g.items.flatMap(x=>[x.pick,x.name])].some(v=>v.toLowerCase().includes(q)))
+ $('managers').innerHTML=!active?'<div class="empty">Connect a Sleeper draft above to see each manager’s rookie picks.</div>':!matches.length?'<div class="empty">'+(groups.length?'No matching managers or picks.':'Waiting for Sleeper to report rosters or selections.')+'</div>':matches.map(g=>{
+ const chips=g.items.map(x=>'<span class="pick">'+x.pick+'</span>').join('')
+ const detail=g.items.map(x=>'<div class="line"><b>'+x.pick+'</b> '+esc(x.name)+(auction()&&x.price!=null?' · $'+esc(x.price):'')+'</div>').join('')
+ return '<details data-group="'+esc(g.key).replaceAll('"','&quot;')+'" '+(expanded.has(g.key)?'open':'')+'><summary><div class="who"><strong>'+esc(g.name)+'</strong><small>Team '+esc(g.key)+' · '+g.items.length+(g.items.length===1?' pick':' picks')+(auction()&&g.items.length&&!g.missing?' · $'+g.spent+' spent':'')+'</small></div><div class="chips">'+(chips||'<small>No picks yet</small>')+'</div></summary><div class="breakdown">'+(detail||'No rookie picks assigned yet.')+'</div></details>'
+ }).join('')
+}
+$('managers').addEventListener('toggle',e=>{
+ const key=e.target.dataset.group
+ if(key!==undefined&&e.target.isConnected){if(e.target.open)expanded.add(key);else expanded.delete(key)}
+},true)
+function changeView(value){managers=value;page=round=0;$('search').value='';draw()}
+$('byManager').onclick=()=>changeView(true)
+$('byPick').onclick=()=>changeView(false)
+$('sort').onchange=render
 function url(){
 const q=new URLSearchParams({teams:n,picks:total,mode})
 if(active)q.set('draft',active)
+if(managers)q.set('view','managers')
 if(mode==='score')q.set('order',scoreList().slice(0,total).join(','))
 if(mode==='manual')q.set('manual',[...mapping()].map(([i,id])=>i+'.'+id).join(','))
 return location.href.split('#')[0]+'#'+q}
@@ -172,6 +237,11 @@ const outside=kicks.filter(id=>!assigned.has(id))
 $('summary').textContent=n+' teams · '+total+' picks · '+(active?(kicks.length-outside.length)+' claimed':'Preview')
 $('warn').textContent=[loading?'Loading Sleeper standings…':offline?'Standings unavailable. Using the Dec 24, 2026 snapshot.':'',mode!=='order'&&map.size<total?(total-map.size)+' picks have no kicker assigned. '+(mode==='score'?'The ranking list has run out.':''):'',total>byId.size?'Only '+byId.size+' unique kickers are available. Extra slots stay open.':''].filter(Boolean).join(' ')
 $('notice').textContent=outside.length?'Drafted outside this board: '+outside.map(id=>player(id).name).join(', '):''
+$('byPick').setAttribute('aria-pressed',!managers)
+$('byManager').setAttribute('aria-pressed',managers)
+$('pickTable').hidden=$('tabs').hidden=managers
+$('sort').hidden=$('managers').hidden=!managers
+if(managers){$('pager').hidden=true;showManagers(map,q);return}
 const start=round?(round-1)*n:0,end=round?Math.min(round*n,total):total
 let list=null
 if(q){
