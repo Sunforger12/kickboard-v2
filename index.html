@@ -1,0 +1,277 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kickboard 2 | Rookie pick tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#13213b;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main,nav{width:min(1060px,93%);margin:auto}header{background:white;border-bottom:1px solid #dee4ef}nav,.row,form,.brand,.person{display:flex;align-items:center;gap:12px}nav,.row{justify-content:space-between;flex-wrap:wrap}nav{height:72px}.brand{font-size:23px;letter-spacing:-1px;font-weight:850;gap:9px}.brand svg{width:34px}small,.muted{font-size:14px;color:#586981}button,input{font:inherit;border-radius:9px;border:1px solid #d6deeb;background:white;color:inherit;padding:11px 16px;min-width:0}button{cursor:pointer;font-weight:650;font-size:14px}button:hover{background:#edf2ff}button:disabled{opacity:.65}input:focus{outline:3px solid #80a8ff}section{position:relative;background:linear-gradient(115deg,#102450,#183fa6);overflow:hidden;color:white;border-radius:18px;margin:30px 0;padding:32px 36px}section>div{position:relative;max-width:630px;width:72%}h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.045em;margin:0}p{line-height:1.5;margin:10px 0 22px;color:#e0ebff}form{max-width:560px;gap:9px}form input{flex:1;padding:14px;color:#152344}form button,#copy{background:#c3f66a;border:none;color:#142f25;padding:16px 21px}form button:hover,#copy:hover{background:#d6ff94}#art{position:absolute;right:0;bottom:0;height:100%;width:35%}#error{color:#ffe299;margin-top:10px}#error:empty{display:none}h2{margin:0 0 6px;font-size:24px;letter-spacing:-.7px}.controls{margin:20px 0 14px}#tabs{display:flex;gap:4px}#tabs button{background:transparent;border-color:transparent;padding:9px 13px;color:#52617a}#tabs button[aria-pressed=true]{background:#193066;color:white}#search{width:240px;font-size:15px}article{background:white;border:1px solid #dae1ec;border-radius:14px;overflow:hidden}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:11px 20px;border-bottom:1px solid #e6ebf2}th{background:#ebeff6;text-transform:uppercase;font-size:12px;color:#52627d;letter-spacing:.08em;padding-block:14px}tr:last-child td{border:none}tbody tr:hover{background:#f8faff}td:first-child{width:14%}td:nth-child(2){width:37%}td:last-child,th:last-child{text-align:right}.pick{background:#ebf1ff;color:#214ec1;padding:6px 10px;border-radius:7px;font:bold 16px ui-monospace,monospace}.face{width:40px;height:40px;border-radius:50%;background:#e8eef6;overflow:hidden;flex:none;display:grid;place-items:center;font-size:14px;color:#536483}.face img{width:100%;height:100%;object-fit:cover;grid-area:1/1;background:#e8eef6}.face span{grid-area:1/1}.person small{display:block;margin-top:3px;font-weight:500;font-size:12px}.person{font-weight:650}.open{color:#08735d;background:#def7ed;border-radius:20px;padding:5px 10px;font-size:14px}footer{padding:18px 0 36px;line-height:1.6}#status{color:#d4e4ff;margin-bottom:14px}#linked{overflow-wrap:anywhere}#notice{color:#8a4802;margin:12px 0}#notice:empty{display:none}[hidden]{display:none!important}td{overflow-wrap:anywhere}#switch{margin-left:8px;background:transparent;border-color:#839bce;color:white}
+@media(max-width:760px){#art,.face{display:none}section>div{width:100%}section{padding:22px;margin:18px 0}form{flex-wrap:wrap}form input{min-width:170px}form button{flex:auto}td,th{padding:12px 6px;font-size:14px}th{font-size:10px;letter-spacing:0}.pick,.open{padding:4px;font-size:13px}#tabs button{padding:9px 7px}#search{width:100%}nav{height:60px}.brand{font-size:20px}nav small{font-size:12px}td:nth-child(2){width:32%}td:first-child{width:16%}.row{gap:10px}}
+
+section{margin:24px 0;padding:26px 30px}#art{height:100%;width:31%}
+.panel,dialog{background:white;border:1px solid #d7dfed;border-radius:15px;padding:20px;margin-bottom:24px}
+dialog{margin:auto;width:min(94%,720px);color:inherit;max-height:88vh}dialog::backdrop{background:#10245088}
+label{display:grid;gap:7px;font-size:14px;font-weight:600;color:#455470}
+select{font:inherit;border:1px solid #d6deeb;background:white;border-radius:9px;padding:11px;color:#13213b;max-width:100%}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}input{width:100%;font-size:16px}
+#help,#warn,#fine{line-height:1.5;margin:12px 0 0}#warn{color:#994406}#warn:empty{display:none}
+.blue{background:#214ec1;color:white;border-color:#214ec1}.blue:hover{background:#183fa6}
+#tabs{overflow:auto;max-width:100%;flex-wrap:wrap}#tabs button{white-space:nowrap}
+#options{max-height:46vh;overflow:auto;margin-top:12px}#options button{display:flex;width:100%;justify-content:space-between;border:0;text-align:left}
+#options button:nth-child(odd){background:#f4f7fd}#options button:hover{background:#dceaff}
+.edit{padding:6px 9px;color:#214ec1;margin-top:4px}#report td,#report th{padding:10px 6px;font-size:14px}
+#report td:nth-child(2){width:auto}#report h2{margin:0}
+#hint{color:#cff2ff;margin-top:10px;font-size:14px}#linked p{margin:8px 0}#switch{margin:0}
+#notice{overflow-wrap:anywhere}#summary{line-height:1.6}#controls{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.grid label:first-child{grid-column:span 2}.panel,dialog{padding:14px}section{padding:20px}#report td{font-size:13px}#tabs button{padding:9px 6px}#search{width:100%}td:nth-child(2){width:34%}}
+</style>
+<header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2455dd"/><path d="M8 7v14h20V7M18 21v9" stroke="white" stroke-width="3.2" fill="none"/><ellipse cx="18" cy="11" rx="3.5" ry="6" transform="rotate(40 18 11)" fill="#c3f66a"/></svg>Kickboard</div><small>Sleeper draft tracker · V2</small></nav></header>
+<main><section>
+<svg id="art" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g transform="rotate(-15 180 120)" stroke="#729aff" opacity=".32" fill="none"><path d="M0 65H420M0 130H420M0 195H420M0 260H420" stroke-width="2"/><path d="M0 82H420M0 147H420M0 212H420" stroke-dasharray="2 13" stroke-width="9"/></g>
+<g transform="translate(200 28) skewY(-10)" fill="none" stroke="#c3f66a" stroke-width="8" stroke-linecap="round"><path d="M-60 8V123H68V8M4 123V236"/></g>
+<path d="M20 253Q54 76 185 66" stroke="white" stroke-width="3" stroke-dasharray="8 9" fill="none"/>
+<g transform="translate(204 65) rotate(-32)"><path d="M-33 0Q0-38 33 0Q0 38-33 0" fill="white"/><path d="M-20-12V12M20-12V12M-11 0H11M-7-5V5M0-5V5M7-5V5" stroke="#2046a7" stroke-width="3"/></g></svg>
+<div><h1>Rookie pick tracker</h1>
+<div id="setup"><p>Connect a Sleeper auction, snake or linear draft to track rookie picks as kickers come off the board.</p>
+<form id="join"><input id="draft" required aria-label="Sleeper draft URL or ID" placeholder="Sleeper draft URL or ID"><button id="connect">Connect draft</button></form></div>
+<div id="linked" hidden><p id="title"></p><div id="status"></div><button id="switch">Change draft</button></div>
+<div id="error" role="alert"></div></div></section>
+<div class="panel"><div class="grid">
+<label>Pick assignment<select id="mode"><option value="score">2026 scoring leaders</option><option value="manual">Manual assignments</option><option value="order">Order drafted</option></select></label>
+<label>League teams<input type="number" id="teams" min="1" value="12"></label>
+<label>Total rookie picks<input type="number" id="count" min="1" value="48"></label></div>
+<div id="help" class="muted"></div><div id="warn" role="status"></div></div>
+<div class="row"><div><h2>Rookie board</h2><small id="summary"></small></div><div id="controls"><button id="auto" hidden>Commissioner assignments</button><button id="copy" class="blue">Copy board link</button></div></div>
+<div id="notice" role="status"></div>
+<div class="row controls"><div id="tabs"></div><input id="search" type="search" placeholder="Search kicker, pick or manager" aria-label="Search board"></div>
+<article><table><thead><tr><th>Pick</th><th>Kicker</th><th id="stat">Pts</th><th>Manager</th><th id="bid">Bid</th></tr></thead><tbody id="rows"></tbody></table></article>
+<div class="row" id="pager" hidden><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div>
+<footer class="muted">Shared links preserve your settings and kicker assignments. Send a new link after editing. Each viewer gets fresh draft results from Sleeper.</footer>
+<dialog id="picker"><div class="row"><h2 id="slot"></h2><button onclick="$('picker').close()">Close</button></div><p class="muted">Choosing a kicker already on the board swaps the two assignments.</p><input id="find" type="search" placeholder="Find a kicker by name, team or Sleeper ID" aria-label="Find a kicker"><div id="options"></div></dialog>
+<dialog id="report"><div class="row"><h2>Commissioner assignments</h2><button onclick="$('report').close()">Close</button></div>
+<div class="muted" id="fine"></div><div class="row controls"><button class="blue" id="csv">Download CSV</button><button id="group">Group by manager</button></div>
+<div id="results"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const snapshot=`5119 Jason Sanders NYJ 148
+11786 Cam Little JAX 147
+3451 Ka'imi Fairbairn HOU 146
+6083 Matt Gay LV 142
+7042 Tyler Bass BUF 141
+12185 Spencer Shrader IND 135
+11792 Will Reichard MIN 134
+7839 Evan McPherson CIN 132
+11539 Jake Bates DET 128
+6650 Chase McLaughlin TB 124
+13968 Drew Stevens WAS 124
+1945 Chris Boswell PIT 123
+11261 Andre Szmyt CLE 123
+2020 Cairo Santos CHI 119
+11533 Brandon Aubrey DAL 117
+2747 Jason Myers SEA 116
+6528 Joey Slye TEN 115
+3678 Wil Lutz DEN 115
+10955 Chad Ryland ARI 113
+12961 Ryan Fitzgerald CAR 111
+13833 Dominic Zvada NYG 108
+12713 Andy Borregales NE 106
+13545 Trey Smack GB 105
+8259 Cameron Dicker LAC 103
+5189 Eddy Pineiro SF 89
+4195 Jake Elliott PHI 87
+5095 Daniel Carlson MIA 79
+4227 Harrison Butker KC 78
+12711 Tyler Loop BAL 74
+1433 Brandon McManus LAR 68
+650 Nick Folk ATL 56
+7922 Riley Patterson BAL 54
+11653 Charlie Smyth NO 51
+12015 Harrison Mevis BAL 28
+1264 Justin Tucker KC 26
+4233 Zane Gonzalez MIA 25
+10937 Jake Moody ATL 21
+5230 Michael Badgley PIT 7
+11058 Blake Grupe LAR 4
+13066 Ben Sauls NYG 2
+13804 Kansei Matsuzawa LV
+12548 Lenny Krieg GB
+11789 Joshua Karty LAR
+11145 Tanner Brown NO
+7152 Sam Sloman FA
+7062 Rodrigo Blankenship FA
+5460 Kaare Vedvik FA
+13813 Laith Marjan FA`.split('\n').map(line=>{let [id,a,b,team,p]=line.split(' ');return {id,name:a+' '+b,team,pts:p?+p:null}})
+function label(i,n){return (Math.floor(i/n)+1)+'.'+String(i%n+1).padStart(2,'0')}
+function draftID(s){return s.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?sleeper\.(?:com|app)\/draft\/(?:nfl\/)?)?(\d{6,22})(?:[/?#].*)?$/i)?.[1]}
+function rank(data){
+return data.filter(x=>x.player?.position==='K'&&x.season_type==='regular'&&+x.season===2026)
+.map(x=>({id:String(x.player_id),name:x.player.first_name+' '+x.player.last_name,team:x.team||x.player.team||'FA',pts:x.stats?.pts_std??null,rank:x.stats?.pos_rank_std??Infinity}))
+.sort((a,b)=>a.pts===b.pts?a.rank-b.rank:a.pts===null?1:b.pts===null?-1:b.pts-a.pts)}
+function sales(picks,users,rosters){
+const names=new Map(users.map(u=>[u.user_id,u.display_name])),owners=new Map(rosters.map(r=>[+r.roster_id,r.owner_id]))
+return new Map(picks.map(p=>[String(p.player_id),{owner:names.get(owners.get(+p.roster_id))||names.get(p.picked_by)||('Team '+(p.roster_id||p.draft_slot||'?')),price:p.metadata?.amount??p.amount??p.metadata?.price,k:p.metadata?.position==='K',name:[p.metadata?.first_name,p.metadata?.last_name].join(' ')}]))}
+async function get(path){
+for(const host of ['api.sleeper.com','api.sleeper.app']){
+try{const r=await fetch('https://'+host+path,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(r.ok)return await r.json()}catch{}}
+throw Error('Sleeper is unavailable. Check the draft link and try again.')}
+const params=new URLSearchParams(location.hash.slice(1))
+const positive=v=>Number.isSafeInteger(+v)&&+v>0
+let n=positive(params.get('teams'))?+params.get('teams'):12,total=positive(params.get('picks'))?+params.get('picks'):48
+let mode=['manual','order'].includes(params.get('mode'))?params.get('mode'):'score'
+let pool=snapshot,byId=new Map(),manual=new Map(),fixed=[],picks=[],winners=new Map(),kicks=[],users=[],rosters=[],draft=null,active='',round=0,page=0,slot=0,offline=false,loading=true,report=[],grouped=false,updating=false
+const auction=()=>draft?.type==='auction'
+const validID=x=>/^\d{1,12}$/.test(x)
+for(const item of (params.get('manual')||'').split(',')){
+const [i,id]=item.split('.')
+if(positive(+i+1)&&validID(id)&&![...manual.values()].includes(id))manual.set(+i,id)}
+fixed=[...new Set((params.get('order')||'').split(',').filter(validID))]
+function catalog(){
+byId=new Map([...snapshot,...pool].map(x=>[x.id,x]))
+for(const p of picks)if(p.metadata?.position==='K'&&!byId.has(String(p.player_id))){
+const m=p.metadata;byId.set(String(p.player_id),{id:String(p.player_id),name:[m.first_name,m.last_name].join(' '),team:m.team||'FA'})}
+}
+function scoreList(){
+const used=new Set(fixed)
+return fixed.concat(pool.filter(x=>!used.has(x.id)).map(x=>x.id))}
+function assign(map,i,id){
+const old=map.get(i)
+for(const [j,val] of map)if(val===id){if(old)map.set(j,old);else map.delete(j);break}
+map.set(i,id)}
+function draftData(data){
+picks=data;catalog()
+winners=sales(picks,users,rosters)
+kicks=[...new Set(picks.filter(p=>p.metadata?.position==='K'||byId.has(String(p.player_id))).sort((a,b)=>+a.pick_no- +b.pick_no).map(p=>String(p.player_id)))]
+for(const p of picks){const w=winners.get(String(p.player_id));w.no=p.pick_no;if(w.owner==='Team ?')w.owner='Unknown manager'}
+}
+function mapping(){
+if(mode==='manual')return new Map([...manual].filter(([i])=>i<total))
+return new Map((mode==='score'?scoreList():kicks).slice(0,total).map((id,i)=>[i,id]))}
+function player(id){return byId.get(id)||{name:'Sleeper #'+id,team:'—'}}
+function item(i,map){
+const id=map.get(i),x=id?player(id):null,w=winners.get(id)
+return {pick:label(i,n),id,name:x?.name||'',team:x?.team||'',pts:x?.pts,owner:w?.owner||'',no:w?.no,price:w?.price}}
+function url(){
+const q=new URLSearchParams({teams:n,picks:total,mode})
+if(active)q.set('draft',active)
+if(mode==='score')q.set('order',scoreList().slice(0,total).join(','))
+if(mode==='manual')q.set('manual',[...mapping()].map(([i,id])=>i+'.'+id).join(','))
+return location.href.split('#')[0]+'#'+q}
+function save(){if(!loading)history.replaceState(null,'',url())}
+function draw(){
+$('teams').value=n;$('teams').disabled=!!active;$('count').value=total;$('mode').value=mode
+$('help').textContent=mode==='score'?'Highest 2026 regular-season fantasy score gets 1.01. Ties and unscored kickers follow Sleeper’s order.':mode==='manual'?'Choose a kicker at each pick or swap two kickers. Start from the current board and share a new link after changes.':'The first kicker drafted gets 1.01, the second gets 1.02, and so on. Other positions are skipped.'
+$('bid').hidden=!auction();$('stat').textContent=mode==='order'?'Draft #':'Pts'
+$('tabs').replaceChildren()
+const rounds=Math.ceil(total/n)
+if(rounds>7){
+const sel=document.createElement('select');sel.setAttribute('aria-label','Round')
+if(rounds>500){const input=document.createElement('input');input.type='number';input.min=0;input.max=rounds;input.placeholder='All rounds';input.value=round||'';input.setAttribute('aria-label','Round, blank for all');input.onchange=()=>{round=positive(input.value)&&+input.value<=rounds?+input.value:0;page=0;draw()};$('tabs').append(input)}
+else{for(let i=0;i<=rounds;i++)sel.add(new Option(i?'Round '+i:'All picks',i,false,i===round));sel.onchange=()=>{round=+sel.value;page=0;draw()};$('tabs').append(sel)}
+}else for(let i=0;i<=rounds;i++){
+const b=document.createElement('button');b.textContent=i?'R'+i:'All picks';b.setAttribute('aria-pressed',i===round);b.onclick=()=>{round=i;page=0;draw()};$('tabs').append(b)}
+render();save()}
+function render(){
+const map=mapping(),assigned=new Set(map.values()),q=$('search').value.toLowerCase().trim()
+const outside=kicks.filter(id=>!assigned.has(id))
+$('summary').textContent=n+' teams · '+total+' picks · '+(active?(kicks.length-outside.length)+' claimed':'Preview')
+$('warn').textContent=[loading?'Loading Sleeper standings…':offline?'Standings unavailable. Using the Dec 24, 2026 snapshot.':'',mode!=='order'&&map.size<total?(total-map.size)+' picks have no kicker assigned. '+(mode==='score'?'The ranking list has run out.':''):'',total>byId.size?'Only '+byId.size+' unique kickers are available. Extra slots stay open.':''].filter(Boolean).join(' ')
+$('notice').textContent=outside.length?'Drafted outside this board: '+outside.map(id=>player(id).name).join(', '):''
+const start=round?(round-1)*n:0,end=round?Math.min(round*n,total):total
+let list=null
+if(q){
+list=[...map.keys()].filter(i=>i>=start&&i<end&&Object.values(item(i,map)).join(' ').toLowerCase().includes(q))
+const m=q.match(/^(\d+)\.(\d+)$/);if(m){const i=(+m[1]-1)*n+ +m[2]-1;if(i>=start&&i<end&&!map.has(i)&&label(i,n)===q)list.push(i)}
+list.sort((a,b)=>a-b)}
+const size=list?list.length:end-start
+page=Math.min(page,Math.max(0,Math.ceil(size/60)-1))
+$('pager').hidden=size<=60;$('prev').disabled=page===0;$('next').disabled=(page+1)*60>=size
+$('page').textContent='Page '+(page+1)+' of '+Math.ceil(size/60)
+let html=''
+for(let j=page*60;j<Math.min(size,(page+1)*60);j++){
+const i=list?list[j]:start+j,x=item(i,map)
+const name=x.id?'<div class="person"><div>'+esc(x.name)+'<small>'+esc(x.team)+'</small></div></div>':mode==='order'?'Awaiting kicker':'Unassigned'
+const edit=mode==='manual'?'<button class="edit" data-i="'+i+'">'+(x.id?'Change':'Assign')+'</button>':''
+html+='<tr><td><span class="pick">'+x.pick+'</span></td><td>'+name+edit+'</td><td>'+esc((mode==='order'?x.no:x.pts)??'—')+'</td><td>'+(x.owner?esc(x.owner):active&&x.id?'<span class="open">Available</span>':'—')+'</td>'+(auction()?'<td>'+(x.price!=null?'$'+esc(x.price):'—')+'</td>':'')+'</tr>'}
+$('rows').innerHTML=html||'<tr><td colspan="5">No matching picks in this view.</td></tr>'}
+$('rows').onclick=e=>{
+if(!e.target.hasAttribute('data-i'))return
+slot=+e.target.dataset.i;$('slot').textContent='Assign pick '+label(slot,n);$('find').value='';options();$('picker').showModal();$('find').focus()}
+function options(){
+const used=new Map([...manual].map(([i,id])=>[id,label(i,n)])),q=$('find').value.trim().toLowerCase()
+const found=[...byId.values()].filter(x=>[x.name,x.team,x.id].join(' ').toLowerCase().includes(q))
+$('options').innerHTML='<button data-id="">Clear assignment</button>'+found.map(x=>'<button data-id="'+x.id+'">'+esc(x.name)+' · '+esc(x.team)+'<small>'+esc(used.get(x.id)||'#'+x.id)+'</small></button>').join('')}
+$('find').oninput=options
+$('options').onclick=e=>{const b=e.target.closest('button');if(!b)return
+const id=b.dataset.id;if(id)assign(manual,slot,id);else manual.delete(slot)
+$('picker').close();draw()}
+$('teams').onchange=e=>{if(positive(e.target.value))n=+e.target.value;round=page=0;draw()}
+$('count').onchange=e=>{if(positive(e.target.value))total=+e.target.value;round=page=0;draw()}
+let initialized=mode==='manual'
+$('mode').onchange=e=>{
+if(e.target.value==='manual'&&!initialized){manual=mapping();initialized=true}
+mode=e.target.value;page=0;draw()}
+$('prev').onclick=()=>{page--;render();$('tabs').scrollIntoView()}
+$('next').onclick=()=>{page++;render();$('tabs').scrollIntoView()}
+$('search').oninput=()=>{page=0;render()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url());$('copy').textContent='Link copied';setTimeout(()=>$('copy').textContent='Copy board link',1600)}catch{prompt('Copy board link',url())}}
+$('switch').onclick=()=>{const u=new URL(url());const q=new URLSearchParams(u.hash.slice(1));q.delete('draft');u.hash=q;history.replaceState(null,'',u);location.reload()}
+function stamp(){$('status').textContent='Synced '+new Date().toLocaleTimeString()+' · Updates every 5 seconds'}
+async function connect(id){
+if(!id){$('error').textContent='Paste the draft room link or numeric draft ID.';return}
+$('error').textContent='';$('connect').disabled=true;$('connect').textContent='Connecting…'
+try{
+const d=await get('/v1/draft/'+id)
+if(!d?.draft_id||d.sport&&d.sport!=='nfl')throw Error('NFL draft not found. Check your Sleeper draft link.')
+const league='/v1/league/'+d.league_id
+const [p,u,r]=await Promise.all([get('/v1/draft/'+id+'/picks'),...['/users','/rosters'].map(path=>d.league_id?get(league+path).catch(()=>[]):[])])
+if(!Array.isArray(p))throw Error('Sleeper has no draft results available yet.')
+const size=Number(d.settings?.teams||r?.length||Object.keys(d.slot_to_roster_id||{}).length||Object.keys(d.draft_order||{}).length)
+if(!positive(size))throw Error('Sleeper has not reported the league size yet.')
+n=size;draft=d;users=u||[];rosters=r||[];active=id;round=page=0
+draftData(p);$('setup').hidden=true;$('linked').hidden=false;$('auto').hidden=false
+$('title').textContent=(d.metadata?.name||'Sleeper draft')+' · '+(d.type||'NFL')+' · '+n+' teams'
+stamp();draw();setInterval(()=>{if(!document.hidden&&!updating)refresh()},5000)
+}catch(e){$('error').textContent=e.message}
+finally{$('connect').disabled=false;$('connect').textContent='Connect draft'}}
+async function refresh(){
+if(updating)return updating
+updating=(async()=>{try{
+const data=await get('/v1/draft/'+active+'/picks')
+if(!Array.isArray(data))throw Error()
+if(JSON.stringify(data)!==JSON.stringify(picks)){draftData(data);render()}
+stamp();return true
+}catch{$('status').textContent='Sync interrupted · Showing last results · Retrying…';return false}
+finally{updating=false}})()
+return updating}
+$('auto').onclick=async()=>{
+$('auto').disabled=true
+const ok=await refresh()
+$('auto').disabled=false
+if(!ok){$('error').textContent='Could not verify the latest draft. Retry before exporting.';return}
+$('error').textContent=''
+const map=mapping(),used=new Set(map.values()),extra=kicks.filter(id=>!used.has(id))
+report=[...map.keys()].sort((a,b)=>a-b).map(i=>item(i,map)).filter(x=>x.owner)
+$('fine').textContent='Current draft snapshot · '+report.length+' of '+total+' picks assigned. '+(total-report.length)+' unresolved. '+(extra.length?'Excluded kickers: '+extra.map(id=>player(id).name).join(', ')+'. ':'')+'Check final results before transferring picks in Sleeper. This report cannot change your league.'
+grouped=false;showReport();$('report').showModal()}
+function showReport(){
+$('group').textContent=grouped?'Sort by pick':'Group by manager'
+const sorted=grouped?[...report].sort((a,b)=>a.owner.localeCompare(b.owner)):report
+$('results').innerHTML='<table><thead><tr><th>Pick</th><th>Manager</th><th>Kicker</th><th>Draft #</th></tr></thead><tbody>'+sorted.map(x=>'<tr>'+[x.pick,x.owner,x.name,x.no??'—'].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+$('csv').disabled=!report.length}
+$('group').onclick=()=>{grouped=!grouped;showReport()}
+function csvCell(v){let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+$('csv').onclick=()=>{
+const sorted=grouped?[...report].sort((a,b)=>a.owner.localeCompare(b.owner)):report
+const data=[['Rookie pick','Manager','Kicker','Sleeper player ID','Draft selection','Bid','Roster ID'],...sorted.map(x=>['Pick '+x.pick,x.owner,x.name,x.id,x.no,x.price,picks.find(p=>String(p.player_id)===x.id)?.roster_id])]
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Kickboard-'+active+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+async function start(){
+catalog();draw()
+for(const k of ['connect','mode','copy'])$(k).disabled=true
+try{
+const list=rank(await get('/stats/nfl/2026?season_type=regular&position=K&order_by=pts_std&limit=1000'))
+if(!list.length)throw Error()
+pool=[...new Map(list.filter(x=>validID(x.id)).map(x=>[x.id,x])).values()]
+}catch{offline=true}
+loading=false;catalog()
+if(params.has('draft')){$('draft').value=params.get('draft');await connect(draftID($('draft').value))}
+for(const k of ['connect','mode','copy'])$(k).disabled=false
+draw()}
+$('join').onsubmit=e=>{e.preventDefault();if(!loading)connect(draftID($('draft').value))}
+start()
+</script></html>
